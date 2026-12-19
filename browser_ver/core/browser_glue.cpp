@@ -467,6 +467,9 @@ void tp_set_language(uint8_t lang) {
   } else if (lang == 7) {
     setDexNamesKorean(true);
     setLang(LANG_EN);
+  } else if (lang == 8) {   // 繁體中文: UI + species names
+    setDexNamesKorean(false);
+    setLang(LANG_ZH);
   }
 }
 
@@ -474,6 +477,7 @@ EMSCRIPTEN_KEEPALIVE
 uint8_t tp_language() {
   if (gLang == LANG_KO) return 6;
   if (gDexNamesKorean) return 7;
+  if (gLang == LANG_ZH) return 8;
   return (uint8_t)gLang;
 }
 
