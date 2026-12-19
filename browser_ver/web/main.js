@@ -263,7 +263,7 @@ function drawReleaseDialog() {
 
 // Same 8-slot picker as PetScreen.swift's langCodes/isDexKorean, kept in
 // the same order since it's also the raw index tp_set_language() expects.
-const LANG_CODES = ["ES", "EN", "FR", "DE", "IT", "PT", "KR", "kr"];
+const LANG_CODES = ["ES", "EN", "FR", "DE", "IT", "PT", "KR", "kr", "中文"];  // 8 = 繁體中文 (web only)
 const SND_PILL = { x: 34, y: 296, w: 96, h: 30 };
 const LANG_PILL = { x: 336, y: 296, w: 96, h: 30 };
 // Settings pill labels come from the string table (S_SND_OFF/VIB/FULL).
@@ -651,9 +651,20 @@ function drawCleanGame(now) {
 // rows, a countdown bar per question.
 // TPPet.mm's kTypeNames / TPTypeColor: deliberately English in every
 // language (upstream keeps them outside the string table), same colours.
-const TYPE_NAMES = ["", "NORMAL", "FIRE", "WATER", "ELEC", "GRASS", "ICE",
+const TYPE_NAMES_EN = ["", "NORMAL", "FIRE", "WATER", "ELEC", "GRASS", "ICE",
   "FIGHT", "POISON", "GROUND", "FLY", "PSY", "BUG", "ROCK", "GHOST",
   "DRAGON", "DARK", "STEEL", "FAIRY"];
+// 繁體中文 (language slot 8) gets the official Chinese type names; the other
+// languages keep upstream's English-everywhere behaviour.
+const TYPE_NAMES_ZH = ["", "一般", "火", "水", "電", "草", "冰",
+  "格鬥", "毒", "地面", "飛行", "超能力", "蟲", "岩石", "幽靈",
+  "龍", "惡", "鋼", "妖精"];
+const TYPE_NAMES = new Proxy(TYPE_NAMES_EN, {
+  get(target, prop) {
+    const t = (typeof fns !== "undefined" && fns && fns.language && fns.language() === 8) ? TYPE_NAMES_ZH : target;
+    return Reflect.get(t, prop);
+  },
+});
 const TYPE_COLORS_565 = [0x8C4D, 0x8C4D, 0xEA87, 0x4C98, 0xBCA1, 0x3C49, 0x5D99, 0xA2A5,
   0x8A73, 0xB447, 0x8D7F, 0xD28F, 0x7CC4, 0x9407, 0x6B33, 0x5A5F, 0x5ACB, 0xA534, 0xF3B7];
 function typeColor565(t) { return TYPE_COLORS_565[t] || 0x8C4D; }
@@ -765,7 +776,7 @@ function drawStarterSelect() {
   ctx.fillText(`${LANG_CODES[fns.language()]} >`, l.x + l.w / 2, l.y + l.h / 2 + 5);
 
   const lang = fns.language();
-  const genLabel = (lang === 6 || lang === 7) ? `${starterPage + 1}세대` : `GEN ${starterPage + 1}`;
+  const genLabel = (lang === 6 || lang === 7) ? `${starterPage + 1}세대` : lang === 8 ? `第${starterPage + 1}世代` : `GEN ${starterPage + 1}`;
   ctx.fillStyle = UI.track;
   ctx.font = "bold 18px monospace";
   ctx.fillText(genLabel, TP.cx, 98);
@@ -1368,7 +1379,7 @@ spriteInput.addEventListener("change", async () => {
   const files = Array.from(spriteInput.files || []);
   spriteInput.value = "";
   if (files.length === 0) return;
-  spriteLoadBtn.textContent = "Loading…";
+  spriteLoadBtn.textContent = "載入中…";
   const n = await importSpriteFiles(files);
   spriteCache.clear(); // a re-picked file may replace one already parsed
   spriteLoading.clear(); // ...and an in-flight lookup must not block the refetch:
@@ -1378,8 +1389,8 @@ spriteInput.addEventListener("change", async () => {
   currentDex = 0;    // force ensureSprite() to re-fetch for the active species
   loadingDex = -1;   // ...including one it already (unsuccessfully) tried
   await refreshThumbs();   // thumbs.bin may have been among the picked files
-  spriteLoadBtn.textContent = n > 0 ? `Loaded ${n} file(s)` : "No p<dex>.bin / thumbs.bin found";
-  setTimeout(() => { spriteLoadBtn.textContent = "Load sprites…"; }, 2500);
+  spriteLoadBtn.textContent = n > 0 ? `已載入 ${n} 個檔案` : "找不到 p<dex>.bin / thumbs.bin";
+  setTimeout(() => { spriteLoadBtn.textContent = "載入圖檔…"; }, 2500);
 });
 
 // --- Dex entry text file picker -------------------------------------------
@@ -1393,10 +1404,10 @@ dexEntryInput.addEventListener("change", async () => {
   const files = Array.from(dexEntryInput.files || []);
   dexEntryInput.value = "";
   if (files.length === 0) return;
-  dexEntryLoadBtn.textContent = "Loading…";
+  dexEntryLoadBtn.textContent = "載入中…";
   const n = await importDexEntryFiles(files);
-  dexEntryLoadBtn.textContent = n > 0 ? `Loaded ${n} language(s)` : "No dex_entries_<lang>.txt found";
-  setTimeout(() => { dexEntryLoadBtn.textContent = "Load dex text…"; }, 2500);
+  dexEntryLoadBtn.textContent = n > 0 ? `已載入 ${n} 種語言` : "找不到 dex_entries_<lang>.txt";
+  setTimeout(() => { dexEntryLoadBtn.textContent = "載入圖鑑說明…"; }, 2500);
 });
 
 const cryLoadBtn = document.getElementById("cryLoad");
@@ -1406,10 +1417,10 @@ cryInput.addEventListener("change", async () => {
   const files = Array.from(cryInput.files || []);
   cryInput.value = "";
   if (files.length === 0) return;
-  cryLoadBtn.textContent = "Loading…";
+  cryLoadBtn.textContent = "載入中…";
   const n = await importCryFiles(files);
-  cryLoadBtn.textContent = n > 0 ? `Loaded ${n} cry file(s)` : "No psnd<dex>.m4a files found";
-  setTimeout(() => { cryLoadBtn.textContent = "Load cries…"; }, 2500);
+  cryLoadBtn.textContent = n > 0 ? `已載入 ${n} 個叫聲檔` : "找不到 psnd<dex>.m4a 檔案";
+  setTimeout(() => { cryLoadBtn.textContent = "載入叫聲…"; }, 2500);
 });
 
 // --- Save file: export / import / reset --------------------------------------
@@ -1455,15 +1466,15 @@ saveInput.addEventListener("change", async () => {
   if (!f) return;
   const bytes = new Uint8Array(await f.arrayBuffer());
   // Same sanity check tp_import_state does: a 4-byte entry count first.
-  if (bytes.length < 4) { alert("Not an iTamaPoke save file."); return; }
-  if (!confirm("Replace the current creature with this save file?")) return;
+  if (bytes.length < 4) { alert("這不是 iTamaPoke 的存檔。"); return; }
+  if (!confirm("要用這個存檔取代目前的寶可夢嗎?")) return;
   await writeSave(bytes);
   window.location.reload();   // the core reads the store before its first tick
 });
 
 document.getElementById("gameReset").addEventListener("click", async () => {
-  if (!confirm("Start over with a new egg? The current creature, level and Pokédex are erased. Sprites stay.")) return;
-  if (!confirm("Really erase the save? This cannot be undone.")) return;
+  if (!confirm("要從新的蛋重新開始嗎? 目前的寶可夢、等級和圖鑑都會被清除，圖檔會保留。")) return;
+  if (!confirm("確定要清除存檔嗎? 這個動作無法復原。")) return;
   try {
     const db = await openDb();
     await new Promise((resolve, reject) => {

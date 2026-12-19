@@ -9,7 +9,7 @@ const DEXENTRY_STORE = "text";
 
 // Same 8-slot -> PokeAPI language code mapping as TPDexEntryText's
 // langCodeForSlot -- slots 6 ("KR") and 7 ("kr") both read Korean text.
-const DEXENTRY_LANG_FOR_SLOT = ["es", "en", "fr", "de", "it", "pt", "ko", "ko"];
+const DEXENTRY_LANG_FOR_SLOT = ["es", "en", "fr", "de", "it", "pt", "ko", "ko", "zh"];
 
 let dexEntryCache = {}; // langCode -> { dex: text }
 

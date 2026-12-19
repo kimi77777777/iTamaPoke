@@ -103,7 +103,7 @@ function drawDexGrid() {
   // Korean UIs title the gallery 도감, everything else keeps POKEDEX -- the
   // same one-off PetScreen.swift makes (no StrId exists for it upstream).
   const lang = fns.language();
-  ctx.fillText(lang === 6 || lang === 7 ? "도감" : "POKEDEX", TP.cx, 30);
+  ctx.fillText(lang === 6 || lang === 7 ? "도감" : lang === 8 ? "圖鑑" : "POKEDEX", TP.cx, 30);
   ctx.font = "15px monospace";
   ctx.fillText(`${fns.raisedCaughtLine()}  /${fns.dexCount()}`, TP.cx, 54);
 
@@ -352,18 +352,21 @@ function drawDexEntryPage(dex, known) {
     ctx.fillStyle = UI.track;
     ctx.textAlign = "center";
     ctx.font = "15px monospace";
-    ctx.fillText(known ? "NO DEX ENTRY" : "???", TP.cx, y + h / 2 + 5);
+    ctx.fillText(known ? (fns.language() === 8 ? "沒有圖鑑說明" : "NO DEX ENTRY") : "???", TP.cx, y + h / 2 + 5);
     return;
   }
 
   const pad = 14, usableW = w - 2 * pad;
   ctx.font = "15px monospace";
   ctx.textAlign = "left";
-  const words = text.split(" ");
+  // CJK text has no spaces to break on, so wrap it one character at a time.
+  const cjk = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/.test(text);
+  const words = cjk ? Array.from(text) : text.split(" ");
+  const sep = cjk ? "" : " ";
   const lines = [];
   let line = "";
   for (const word of words) {
-    const candidate = line ? line + " " + word : word;
+    const candidate = line ? line + sep + word : word;
     if (ctx.measureText(candidate).width <= usableW) { line = candidate; continue; }
     if (line) lines.push(line);
     line = word;
